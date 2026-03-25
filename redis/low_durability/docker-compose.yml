@@ -1,0 +1,54 @@
+version: '3.9'
+services:
+  # Redis container (for benchmarking)
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis.conf:/usr/local/etc/redis/redis.conf
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    networks:
+      - redis-network
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      retries: 3
+      timeout: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "1"      # max 1 CPU
+          memory: 4g     # max 4 GB RAM
+        reservations:
+          cpus: "1"      # guarantee full CPU for Redis
+          memory: 4g     # guarantee full 4 GB RAM
+
+  # RedisInsight
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: redis-insight
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    volumes:
+      - redis-insight-data:/data
+    networks:
+      - redis-network
+    depends_on:
+      - redis
+
+volumes:
+  redis-data:
+    driver: local
+  redis-insight-data:
+    driver: local
+
+networks:
+  redis-network:
+    driver: bridge
