@@ -22,10 +22,10 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1"      # max 1 CPU
+          cpus: "2"      # max 1 CPU
           memory: 4g     # max 4 GB RAM
         reservations:
-          cpus: "1"      # guarantee full CPU for Redis
+          cpus: "2"      # guarantee full CPU for Redis
           memory: 4g     # guarantee full 4 GB RAM
   #redis-insight
   redis-insight:
